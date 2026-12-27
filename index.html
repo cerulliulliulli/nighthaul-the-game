@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIGHTHAUL · a courier on your desktop</title>
+<meta name="description" content="NIGHTHAUL is a cyberpunk idle RPG that walks along the bottom of your desktop.">
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:NHTitle;src:url(Title.ttf)}
+@font-face{font-family:NHRead;src:url(Ledger.ttf)}
+@font-face{font-family:NHBold;src:url(LedgerBold.ttf)}
+@font-face{font-family:NHNum;src:url(Meter.ttf)}
+:root{--night:#0b0a1c;--panel:#141232;--ink:#d8d6f5;--dim:#9a96c8;--cyan:#6ff5e6;--pink:#ff4fa3;--amber:#ffb454}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--night) linear-gradient(#0b0a1c,#171040 55%,#0b0a1c);color:var(--ink);font:20px/1.5 NHRead,serif;-webkit-font-smoothing:none;min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:40px 20px}
+header{text-align:center}
+h1{line-height:0}
+#logo{display:block;margin:0 auto;width:100%;height:auto}
+.tag{margin-top:20px}
+.strip{margin:32px 0 0;border:2px solid #322c6e}
+.strip img{display:block;width:100%;height:auto}
+figcaption{color:var(--dim);padding:8px 12px;background:var(--panel)}
+.get{text-align:center;margin:40px 0}
+.btn{display:inline-block;font:30px/1 NHBold,serif;padding:18px 34px;color:var(--night);background:var(--cyan);text-decoration:none;box-shadow:6px 6px 0 var(--pink)}
+.btn:hover,.btn:focus-visible{background:#fff;outline:none}
+.btn[aria-disabled=true]{background:#3a3670;color:var(--dim);box-shadow:none;cursor:default}
+#status{font-family:NHNum,monospace;margin-top:18px;color:var(--amber)}
+.note{color:var(--dim);margin-top:8px}
+section.about{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.about div{background:var(--panel);border-top:2px solid var(--cyan);padding:20px}
+h2{font:30px/1.2 NHBold,serif;color:var(--cyan);margin-bottom:10px}
+footer{color:var(--dim);text-align:center;margin-top:40px}
+@media(max-width:640px){section.about{grid-template-columns:1fr}.btn{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><img id="logo" src="logo.png" width="1760" height="424" alt="NIGHTHAUL"></h1>
+    <p class="tag">Your courier walks the Drowned Spine along the bottom of your desktop while you get on with your day.</p>
+  </header>
+
+  <figure class="strip">
+    <img src="street.png" width="1344" height="372" alt="A courier with a cargo pack walking a rain-soaked neon street above the game's status bar">
+    <figcaption>Captured from the current prototype.</figcaption>
+  </figure>
+
+  <div class="get">
+    <a id="download" class="btn" aria-disabled="true">Download for Windows</a>
+    <p id="status" role="status">Checking for the latest nightly build…</p>
+    <p class="note">Nightly builds are early and unsigned, so Windows may warn you before running one.</p>
+  </div>
+
+  <section class="about">
+    <div><h2>Idle or hands on</h2><p>Fights happen on their own and your courier keeps earning while the game is closed, for up to 12 hours. Open the bag or the map when you feel like tuning a build.</p></div>
+    <div><h2>Haul and loot</h2><p>You always carry a delivery contract. Gear drops on the road, and the Tollkeeper boss waits after every 15 wins.</p></div>
+  </section>
+
+  <footer>NIGHTHAUL is in development. Things will break and change.</footer>
+</main>
+<script>
+// Releases come from a public repository so visitors can download without a GitHub account.
+const REPO = "cerulliulliulli/nighthaul-the-game";
+const TAG = "nightly";
+const button = document.getElementById("download");
+const status = document.getElementById("status");
+
+async function findBuild() {
+  try {
+    const reply = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${TAG}`);
+    if (reply.status === 404) return none();
+    if (!reply.ok) throw new Error(reply.status);
+    const release = await reply.json();
+    const file = release.assets.find(a => a.name.endsWith(".zip"));
+    if (!file) return none();
+    button.href = file.browser_download_url;
+    button.removeAttribute("aria-disabled");
+    const day = new Date(file.updated_at).toLocaleDateString(undefined, {dateStyle: "medium"});
+    status.textContent = `Nightly build of ${day} · ${(file.size / 1048576).toFixed(0)} MB`;
+  } catch {
+    status.textContent = "Couldn't check for a build just now. Try again in a little while.";
+  }
+}
+function none() { status.textContent = "No nightly build yet. Check back soon."; }
+findBuild();
+</script>
+</body>
+</html>
